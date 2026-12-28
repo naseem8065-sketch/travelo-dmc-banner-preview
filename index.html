@@ -996,6 +996,19 @@
   }
 
   #tdmc-hero .tdmc-stage [hidden]{display:none!important}
+
+  #tdmc-hero .tdmc-scroll-film {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .16s ease-out}
+  #tdmc-hero .tdmc-scroll-film.is-drawn {opacity:1}
+  #tdmc-hero .tdmc-scenes .tdmc-stage picture img {transform:scale(var(--push,1));transform-origin:66% 42%}
+  @media (min-width:769px) and (max-height:600px) {
+    #tdmc-hero .tdmc-stage {min-height:21rem}
+    #tdmc-hero .tdmc-split:not(.tdmc-mobile) .tdmc-frame {padding-block:1rem}
+    #tdmc-hero .tdmc-split:not(.tdmc-mobile) .tdmc-frame h2 {font-size:clamp(2.4rem,9vh,3.4rem)}
+    #tdmc-hero .tdmc-split:not(.tdmc-mobile) .tdmc-frame .tdmc-line {font-size:clamp(2rem,7vh,2.9rem)}
+    #tdmc-hero .tdmc-split:not(.tdmc-mobile) .tdmc-frame .tdmc-copy {margin-top:.9rem;font-size:1.04rem}
+    #tdmc-hero .tdmc-split:not(.tdmc-mobile) .tdmc-actions {margin-top:1.1rem}
+  }
+  @media (prefers-reduced-motion:reduce){#tdmc-hero .tdmc-scroll-film{display:none}}
   /* ---------- trust strip ---------- */
   #tdmc-hero .tdmc-trust{
     position:relative;z-index:5;
@@ -1263,63 +1276,233 @@
     startTouch=null;
     if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5)advance(dx<0?1:-1);
   },{passive:true});
-  function seek() {
-    if (!ready || movie.seeking) return;
-    const t = Math.min(target, movie.duration-.05);
-    if (Math.abs(movie.currentTime-t)>.03) movie.currentTime=t;
-    else movie.classList.add('tdmc-visible');
+  // The scroll position is native. Only the scene and its caption ease towards it.
+  const canvas=document.createElement('canvas');
+  canvas.width=1280;canvas.height=720;canvas.className='tdmc-scroll-film';
+  canvas.setAttribute('aria-hidden','true');
+  stage.insertBefore(canvas,movie);
+  const fps=24, group=6;
+  const cache=new Map(), pending=new Set();
+  let decoder,context,bytes,offsets,received=0,available=0,complete=false;
+  let request,blobURL,initialized=false,useNative=!window.VideoDecoder,near=true;
+  let drawn=-1,desired=0,cursor=0,prevTime=0,first=true,stale=0;
+  const cap=(x,a,b)=>Math.max(a,Math.min(x,b));
+  const showCanvas=on=>canvas.classList.toggle('is-drawn',on);
+  function clearFrames() {
+    if(decoder && decoder.state!=='closed')decoder.close();
+    decoder=null;
+    cache.forEach(frame=>frame.close());
+    cache.clear();pending.clear();
+    drawn=-1;
   }
-  movie.addEventListener('seeked',seek);
-  movie.addEventListener('loadeddata',()=>{
-    if (!canLoad() || !movie.hasAttribute('src')) return;
-    ready=true;
-    seek();
-  });
-  movie.addEventListener('error',()=>{
-    ready=false;
-    failed=true;
+  function releaseDesktop(){
+    clearFrames();showCanvas(false);
     movie.classList.remove('tdmc-visible');
-    last=-1;
-    schedule();
-  });
-  function update() {
-    raf=0;
-    if(mobileMode.matches) return;
-    const pos=span ? Math.max(0,Math.min(1,(nav-root.getBoundingClientRect().top)/span))*7 : 0;
-    if (last===pos) return;
-    last=pos;
-    const active=changes.reduce((n,k)=>n+(pos>=k),0);
-    for (let n=0;n<frames.length;n++) {
-      const frame=frames[n];
-      const start=n ? changes[n-1] : -1;
-      const end=n<changes.length ? changes[n] : 8;
-      const distance=Math.min(pos-start,end-pos);
-      const opacity=n===active ? Math.min(1,Math.max(0,distance/.20)) : 0;
-      frame.style.opacity=opacity.toFixed(3);
-      frame.style.visibility=opacity ? 'visible':'hidden';
-      frame.inert=n!==active;
-      frame.style.transform=opacity===1 ? '' : 'translateY('+((1-opacity)*(pos<(start+end)/2?22:-22))+'px)';
-    }
-    if (!span) return;
-    if (!ready) {
-      still(active);
-      if (pos>0 && pos<7) still(active+1);
-      stills.forEach((el,n)=>el.classList.toggle('tdmc-visible',n===active));
-    }
-    if (pos>0 && pos<7 && !failed && canLoad() && !movie.hasAttribute('src')) {
-      movie.preload='auto';
-      movie.src=path+'film.mp4';
-    }
-    for (let n=1;n<times.length;n++) {
-      const [a,b]=times[n-1], [c,d]=times[n];
-      if (pos<=c) {
-        target=b+(d-b)*(pos-a)/(c-a);
-        break;
-      }
-    }
-    seek();
+    if(movie.hasAttribute('src')){movie.removeAttribute('src');movie.load()}
+    if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}
+    if(request)request.abort();
+    request=null;bytes=offsets=null;received=available=0;
+    complete=ready=initialized=false;
   }
-  function schedule() { if (!raf && span) raf=requestAnimationFrame(update); }
+  function nativeSeek(){
+    if(!ready || movie.seeking || !canLoad() || !near)return;
+    const t=cap(target,0,movie.duration-.04);
+    if(Math.abs(movie.currentTime-t)>.015)movie.currentTime=t;
+    movie.classList.add('tdmc-visible');
+  }
+  function nativeFallback(){
+    clearFrames();
+    showCanvas(false);
+    useNative=true;
+    if(!complete || !canLoad() || movie.hasAttribute('src')) return;
+    blobURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+    movie.preload='auto';movie.src=blobURL;
+  }
+  movie.addEventListener('loadeddata',()=>{ready=true;nativeSeek()});
+  movie.addEventListener('seeked',nativeSeek);
+  movie.addEventListener('error',()=>{
+    if(movie.hasAttribute('src')){failed=true;releaseDesktop();schedule()}
+  });
+
+  // Pre-indexed at build time for this muted, constant-frame-rate MP4.
+  // Samples are contiguous, in presentation order, with a keyframe every six frames.
+  const sizes=[64788,7612,10892,10504,11051,10149,85897,3818,11659,10342,10007,9171,89874,6266,7751,7616,13723,11085,92416,4755,6874,9183,8637,8435,93474,7702,9576,9164,8715,10311,89721,4480,10855,11194,10819,10469,88297,9011,9521,9863,12423,11235,85836,6891,8800,11520,11501,10702,82798,9484,11214,10390,8632,11769,74184,7215,12064,11665,11261,10857,65683,8663,10348,9926,12202,10735,58543,8616,8595,11629,10730,10488,51062,12063,11741,10759,10300,13374,46300,9956,13119,13625,13013,12778,41433,13419,13194,12523,14068,13910,37610,11744,12052,13835,12628,12159,31579,13606,12328,12720,11884,13789,29973,10997,12856,12762,12054,11029,24714,11007,10681,10040,11513,10182,19656,11515,9230,9952,9258,8804,16846,8631,9595,9964,9322,9684,21111,9535,10630,9890,10052,11585,28597,8971,7636,7598,10404,8979,36284,5580,6988,8503,6251,8185,51757,9143,5769,7756,8763,9460,66216,2424,5398,6089,5423,4565,69394,5037,3547,3267,7419,7225,74072,2219,3148,5531,3968,3450,74627,6107,4093,3751,4043,5426,70678,1825,5347,5787,5189,4356,66509,5220,7292,7609,12275,8861,61219,7364,12425,11812,14197,12377,62087,10314,13086,12801,14550,19945,59305,10790,16534,16134,14962,15324,63071,14276,13569,12182,16675,14716,67070,8052,10947,11434,14180,9875,57087,11718,15968,11946,10357,16275,41590,7844,12950,13696,12497,10617,36324,11861,10517,9004,13851,11517,37121,8316,9516,11134,9339,8318,37163,10305,9175,8713,9906,12252,37235,7525,9663,10709,9945,8865,38593,11131,9244,8967,11733,11127,48987,8919,9001,11548,8855,7982,57850,7690,7643,7333,7671,8374,65089,4314,9415,6150,4666,4390,71757,3908,3029,2997,7627,5810,75965,2177,2297,4890,2446,2706,75227,4629,3148,3665,2508,5134,71700,1617,5344,5749,3228,4204,71994,4280,2754,2614,7035,6231,75711,2444,2491,3983,2412,3149,76132,3650,2734,3377,2408,4917,72248,1664,5736,5540,3290,3688,74468,3276,2598,2702,6493,6011,75947,1822,2104,4472,1721,1537,45851];
+  const headerSize=2533;
+  const totalBytes=5824469;
+  const configStart=551, configLength=50;
+  function supplyFrames(){
+    if(!near || !available || useNative || !canLoad())return;
+    try {
+      if(!decoder){
+        context=canvas.getContext('2d',{alpha:false,desynchronized:false});
+        if(!context) return nativeFallback();
+        decoder=new VideoDecoder({
+          output(frame){
+            const n=Math.round(frame.timestamp*fps/1e6);
+            pending.delete(n);
+            if(!near || !canLoad() || Math.abs(n-desired)>32){frame.close();return}
+            cache.get(n)?.close();cache.set(n,frame);
+            if(Math.abs(n-desired)<2 || decoder.decodeQueueSize===0)schedule();
+          },
+          error(){nativeFallback()}
+        });
+        decoder.configure({codec:'avc1.640020',codedWidth:1280,codedHeight:720,
+          description:bytes.slice(configStart,configStart+configLength),
+          hardwareAcceleration:'prefer-software',optimizeForLatency:true});
+      }
+      const base=group*Math.floor(desired/group);
+      const direction=cursor<=target ? 1 : -1;
+      for(const [n,f] of cache) {
+        if(n<base-18 || n>=base+24){f.close();cache.delete(n)}
+      }
+      for(const shift of [0,direction,-direction,2*direction,-2*direction,3*direction,-3*direction]){
+        const start=base+shift*group;
+        if(start<0 || start>=available || decoder.decodeQueueSize>=12) continue;
+        const end=Math.min(start+group,sizes.length);
+        if(end>available || cache.has(start) || pending.has(start))continue;
+        for(let n=start;n<end;n++){
+          pending.add(n);
+          decoder.decode(new EncodedVideoChunk({type:n===start?'key':'delta',
+            timestamp:Math.round(n*1e6/fps),duration:Math.round(1e6/fps),
+            data:bytes.subarray(offsets[n],offsets[n+1])}));
+        }
+      }
+    }catch{nativeFallback()}
+  }
+  function paint() {
+    if(!near || !canLoad()) return;
+    if(useNative){nativeSeek();return}
+    const sample=target*fps;
+    const i=Math.floor(sample),mix=sample-i;
+    desired=i;
+    if(available<=i){showCanvas(false);return}
+    supplyFrames();
+    const a=cache.get(i),b=cache.get(i+1);
+    if(!a){
+      if(!stale)stale=performance.now();
+      if(performance.now()-stale>120)showCanvas(false);
+      return;
+    }
+    stale=0;
+    const index=b?sample:i;
+    if(index===drawn){showCanvas(true);return}
+    try{
+      context.globalAlpha=1;
+      context.drawImage(a,0,0,canvas.width,canvas.height);
+      if(b && mix>.001){
+        context.globalAlpha=mix;
+        context.drawImage(b,0,0,canvas.width,canvas.height);
+        context.globalAlpha=1;
+      }
+      drawn=index;
+      showCanvas(true);
+    }catch{nativeFallback()}
+  }
+  async function preloadDesktop(){
+    if(initialized || !near || failed || !canLoad() || document.hidden)return;
+    initialized=true;
+    if(location.protocol==='file:'){
+      useNative=true;movie.preload='auto';movie.src=path+'desktop-air.mp4';return;
+    }
+    const controller=request=new AbortController();
+    try{
+      const res=await fetch(path+'desktop-air.mp4',{signal:controller.signal,priority:'low'});
+      if(request!==controller)return;
+      if(!res.ok)throw Error('Video unavailable');
+      bytes=new Uint8Array(totalBytes);
+      offsets=[headerSize];
+      for(const size of sizes)offsets.push(offsets[offsets.length-1]+size);
+      const reader=res.body.getReader();
+      while(true){
+        const {done,value}=await reader.read();
+        if(request!==controller)return;
+        if(done)break;
+        bytes.set(value,received);received+=value.length;
+        const previous=available;
+        while(available<sizes.length && offsets[available+1]<=received)available++;
+        if(available!==previous && !useNative && available>=desired && previous<=desired+24)schedule();
+      }
+      if(received!==totalBytes)throw Error('Incomplete video');
+      complete=true;
+      if(useNative)nativeFallback();
+      schedule();
+    }catch{
+      if(request===controller){failed=true;releaseDesktop();schedule()}
+    }
+  }
+  function smoothTime(pos) {
+    // Monotone cubic interpolation keeps the camera speed continuous across cues.
+    const slope=i=>{
+      const speed=k=>(times[k+1][1]-times[k][1])/(times[k+1][0]-times[k][0]);
+      if(!i)return speed(0);
+      if(i===times.length-1)return speed(i-1);
+      const a=speed(i-1),b=speed(i);
+      return 2*a*b/(a+b);
+    };
+    for(let i=1;i<times.length;i++){
+      const [left,a]=times[i-1],[right,b]=times[i];
+      if(pos>right)continue;
+      const h=right-left,t=(pos-left)/h;
+      return a+(b-a)*t*t*(3-2*t)+h*t*(1-t)*((1-t)*slope(i-1)-t*slope(i));
+    }
+    return times.at(-1)[1];
+  }
+  function update(now=performance.now()) {
+    raf=0;
+    if(mobileMode.matches)return;
+    const goal=span?7*cap((nav-root.getBoundingClientRect().top)/span,0,1):0;
+    const dt=cap(now-prevTime,1,50);
+    prevTime=now;
+    if(first || !span || !near || Math.abs(goal-last)>3.2)last=goal;
+    else last+=(goal-last)*(1-Math.exp(-dt/94));
+    first=false;
+    if(Math.abs(goal-last)<.001)last=goal;
+    const pos=last;
+    const active=changes.reduce((n,k)=>n+(pos>=k),0);
+    for(let n=0;n<frames.length;n++){
+      const frame=frames[n],on=n===active;
+      if(!on && frame.inert)continue;
+      const start=n?changes[n-1]:-1,end=n<changes.length?changes[n]:8;
+      const distance=Math.min(pos-start,end-pos);
+      const opacity=on?cap(distance/.20,0,1):0;
+      frame.style.opacity=opacity.toFixed(3);
+      frame.style.visibility=opacity?'visible':'hidden';
+      frame.inert=!on;
+      frame.style.transform=opacity===1?'':'translateY('+((1-opacity)*(pos<(start+end)/2?22:-22))+'px)';
+    }
+    if(!span)return;
+    if((!canvas.classList.contains('is-drawn') && !ready) || (!complete && available<desired+12)){
+      // Keep the imagery moving if the connection is slow or data saving is enabled.
+      still(active);
+      if(pos>0 && pos<7)still(active+1);
+      stills.forEach((el,n)=>{
+        const from=n===0?0:changes[n-1];
+        const to=changes[n]||7;
+        const mix=cap((pos-from)/(to-from),0,1);
+        el.style.setProperty('--push',String(1+mix*.075));
+        el.classList.toggle('tdmc-visible',n===active);
+      });
+    }
+    cursor=target;
+    target=smoothTime(pos);
+    if(goal>0 && goal<7)preloadDesktop();
+    paint();
+    if(pos!==goal)schedule();
+  }
+  function schedule(){if(!raf && span)raf=requestAnimationFrame(update)}
+  function prime(){
+    if(canLoad() && near)preloadDesktop();
+    schedule();
+  }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{
+      near=entry.isIntersecting;
+      if(near){prime();return}
+      clearFrames();
+    },{rootMargin:'400px 0px'}).observe(root);
+  }
+  window.addEventListener('load',prime,{once:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)prime()});
   function layout() {
     nav=Math.round(document.getElementById('header').getBoundingClientRect().height);
     root.style.setProperty('--nav-height',nav+'px');
@@ -1338,17 +1521,14 @@
     span=mobileMode.matches || reduce.matches || !fits ? 0 : Math.round(h*(small.matches?4.6:6));
     root.classList.toggle('tdmc-scenes',!!span);
     root.style.height=span ? (h+span)+'px' : '';
-    if (!canLoad() && movie.hasAttribute('src')) {
-      ready=false;
-      movie.classList.remove('tdmc-visible');
-      movie.removeAttribute('src');
-      movie.load();
-    }
+    if (!canLoad() && initialized) releaseDesktop();
     mobileLayout();
-    if (mobileMode.matches) return;
+    if (mobileMode.matches) {first=true;return}
     if (!span) stills.forEach(el=>el.classList.remove('tdmc-visible'));
-    last=-1;
+    if(raf)cancelAnimationFrame(raf);
+    first=true;
     update();
+    if(document.readyState==='complete')prime();
   }
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',layout,{passive:true});
