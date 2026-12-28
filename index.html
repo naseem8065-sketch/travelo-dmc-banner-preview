@@ -31,8 +31,8 @@
 <meta property="og:url" content="https://www.travelodmc.com/" />
 <meta property="og:image" content="https://www.travelodmc.com/assets/hero/sri-lanka-dmc-collage-v1.webp" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="preload" as="image" href="./hero.jpg" media="(width > 768px)" fetchpriority="high" />
-<link rel="preload" as="image" href="./m1.jpg" media="(max-width:768px)" fetchpriority="high" />
+<link rel="preload" as="image" href="./hero.jpg" fetchpriority="high" />
+
 
 
 
@@ -829,6 +829,118 @@
     #tdmc-hero .tdmc-actions {margin-top:.8rem}
     #tdmc-hero .tdmc-tint {background:linear-gradient(90deg,#05121fbb,#05121f88 48%,transparent 85%)}
   }
+
+  #tdmc-hero .tdmc-mobile-only, #tdmc-hero .tdmc-controls {display:none}
+  @media(max-width:768px) and (orientation:portrait) {
+    #tdmc-hero .tdmc-stage {
+      display:grid;grid-template-columns:100%;grid-template-rows:minmax(8rem,1fr) auto auto auto;
+      height:auto;min-height:clamp(30rem,calc(100svh - var(--nav-height)),62rem);
+      background:#061e32;text-align:center;
+      isolation:isolate;touch-action:pan-y pinch-zoom;
+      --side:clamp(1.1rem,5.6vw,2rem);
+    }
+    #tdmc-hero .tdmc-stage picture {
+      height:min(74%,128vw);overflow:hidden;z-index:-2;
+      transition:opacity .55s ease;
+    }
+    #tdmc-hero .tdmc-stage picture:first-child {height:min(70%,120vw)}
+    #tdmc-hero .tdmc-stage picture img {object-position:50% 42%}
+    #tdmc-hero .tdmc-stage picture:first-child img {object-position:88% 35%}
+    #tdmc-hero .tdmc-stage picture:after {
+      content:"";position:absolute;inset:0;
+      background:linear-gradient(180deg,transparent 44%,#061e3220 57%,#061e3296 76%,#061e32 100%);
+    }
+    #tdmc-hero .tdmc-stage .tdmc-tint {
+      background:linear-gradient(180deg,transparent 32%,#061e3233 44%,#061e32a1 57%,#061e32 77%);
+      z-index:-1;
+    }
+    #tdmc-hero .tdmc-split .tdmc-frame {
+      grid-area:2/1;margin:0 auto;align-self:center;max-width:32rem;width:100%;
+      padding:0 var(--side);text-shadow:none;
+    }
+    #tdmc-hero .tdmc-desktop-only {display:none}
+    #tdmc-hero .tdmc-frame .tdmc-mobile-only {display:inline}
+    #tdmc-hero .tdmc-frame .tdmc-eyeline {
+      display:flex;align-items:center;justify-content:center;gap:10px;
+      font:700 clamp(.625rem,2.65vw,.75rem)/1.4 Karla,Arial,sans-serif;
+      letter-spacing:.14em;text-transform:uppercase;color:#fff1d7;
+      margin-bottom:clamp(.8rem,2svh,1.2rem);
+      text-shadow:0 1px 6px #07142999;
+    }
+    #tdmc-hero .tdmc-eyeline:before,#tdmc-hero .tdmc-eyeline:after {
+      content:"";width:clamp(12px,5vw,30px);height:1px;background:#f6d2a6;
+    }
+    #tdmc-hero .tdmc-frame h2,#tdmc-hero .tdmc-frame .tdmc-line {
+      color:#fffdf7;font-size:clamp(2rem,9.3vw,3rem);letter-spacing:-.032em;line-height:1.06;
+      font-weight:400;text-wrap:balance;
+    }
+    #tdmc-hero .tdmc-frame h2 {
+      font-size:clamp(2.45rem,12.5vw,3.7rem);line-height:1.01;
+    }
+    #tdmc-hero .tdmc-h1 .tdmc-island {font-style:italic;color:#ffdbb1}
+    #tdmc-hero .tdmc-h1 .tdmc-partner {display:block}
+    #tdmc-hero .tdmc-frame .tdmc-copy {
+      font-size:clamp(.97rem,4vw,1.1rem);line-height:1.46;max-width:24rem;
+      margin:clamp(.85rem,2svh,1.25rem) auto 0;color:#d6e2e9;text-wrap:balance;
+    }
+    #tdmc-hero .tdmc-stage .tdmc-actions {
+      grid-area:3/1;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;
+      width:min(100%,28rem);margin:clamp(1.3rem,3svh,1.85rem) auto 0;padding-inline:var(--side)
+    }
+    #tdmc-hero .tdmc-actions a {
+      border-radius:999px;min-height:50px;min-width:0;
+      font-size:clamp(.85rem,3.85vw,1.02rem);letter-spacing:.005em;
+    }
+    #tdmc-hero .tdmc-stage .tdmc-actions .tdmc-cta {
+      padding:0 .25rem;background:#ff7959;color:#151c25;border-radius:999px;gap:8px
+    }
+    #tdmc-hero .tdmc-cta .tdmc-forward {display:block;width:17px;height:17px;flex:none}
+    #tdmc-hero .tdmc-stage .tdmc-actions .tdmc-register {
+      border:1px solid #eff8ff80;text-decoration:none;color:#fff
+    }
+    #tdmc-hero .tdmc-controls {
+      grid-area:4/1;display:flex;align-items:center;justify-content:center;
+      margin:clamp(1rem,3.3svh,2.2rem) auto calc(1.35rem + env(safe-area-inset-bottom,0px));
+      gap:8px;height:44px;
+    }
+    #tdmc-hero .tdmc-controls button {
+      appearance:none;background:none;color:#e8f3f7;display:grid;place-items:center;
+      width:44px;height:44px;cursor:pointer;border:0;border-radius:50%;
+    }
+    #tdmc-hero .tdmc-controls button:focus-visible {outline:2px solid white}
+    #tdmc-hero .tdmc-controls button:active {background:#ffffff20}
+    #tdmc-hero .tdmc-controls svg {width:21px;height:21px;display:block}
+    #tdmc-hero .tdmc-steps {display:flex;align-items:center;gap:7px}
+    #tdmc-hero .tdmc-steps i {height:6px;width:6px;background:#a6c0cd73;border-radius:8px;transition:width .25s ease}
+    #tdmc-hero .tdmc-steps .is-current {width:23px;background:#ff8768}
+    #tdmc-hero .tdmc-stage .tdmc-frame.tdmc-show {animation:tdmc-in .35s ease-out both}
+    @keyframes tdmc-in {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-height:710px) {
+      #tdmc-hero .tdmc-frame h2 {font-size:clamp(2.32rem,11vw,2.7rem)}
+      #tdmc-hero .tdmc-frame .tdmc-line {font-size:clamp(1.85rem,8.8vw,2.3rem)}
+      #tdmc-hero .tdmc-frame .tdmc-copy {margin-top:.72rem;font-size:.93rem;line-height:1.36}
+      #tdmc-hero .tdmc-frame .tdmc-eyeline {margin-bottom:.55rem}
+      #tdmc-hero .tdmc-stage .tdmc-actions {margin-top:1rem}
+      #tdmc-hero .tdmc-controls {margin-top:1.1rem}
+      #tdmc-hero .tdmc-actions a {min-height:46px}
+    }
+    @media(max-height:630px) {
+      #tdmc-hero .tdmc-stage .tdmc-tint {background:linear-gradient(transparent 22%,#061e32b8 51%,#061e32 74%)}
+      #tdmc-hero .tdmc-frame .tdmc-line {font-size:1.79rem}
+      #tdmc-hero .tdmc-frame .tdmc-copy {font-size:.9rem}
+    }
+    @media(max-width:355px) {
+      #tdmc-hero .tdmc-cta .tdmc-forward {display:none}
+      #tdmc-hero .tdmc-stage {--side:.85rem}
+      #tdmc-hero .tdmc-controls {gap:1px}
+      #tdmc-hero .tdmc-frame .tdmc-eyeline {font-size:.60rem;letter-spacing:.115em}
+    }
+    @media(prefers-reduced-motion:reduce) {
+      #tdmc-hero .tdmc-stage .tdmc-frame.tdmc-show {animation:none}
+    }
+  }
+
+  #tdmc-hero .tdmc-stage [hidden]{display:none!important}
   /* ---------- trust strip ---------- */
   #tdmc-hero .tdmc-trust{
     position:relative;z-index:5;
@@ -855,16 +967,16 @@
   <div class="tdmc-split">
     <div class="tdmc-stage">
       <picture aria-hidden="true">
-        <source media="(max-width:768px)" srcset="./m1.jpg">
         <img src="./hero.jpg" width="1920" height="1080" alt="" fetchpriority="high">
       </picture>
       <video muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
       <div class="tdmc-tint" aria-hidden="true"></div>
       <article class="tdmc-frame tdmc-low">
-        <h2 class="tdmc-h1">Your Sri&nbsp;Lanka DMC&nbsp;Partner</h2>
-        <p class="tdmc-copy">Hotels, transport, guides and groups, run on the ground by our own local team. For travel agents and tour operators only.</p>
+        <p class="tdmc-mobile-only tdmc-eyeline">For travel agents &amp; tour operators</p>
+        <h2 class="tdmc-h1">Your <span class="tdmc-island">Sri&nbsp;Lanka</span> <span class="tdmc-partner">DMC&nbsp;Partner</span></h2>
+        <p class="tdmc-copy"><span class="tdmc-desktop-only">Hotels, transport, guides and groups, run on the ground by our own local team. For travel agents and tour operators only.</span><span class="tdmc-mobile-only">Our local team handles your hotels, transfers, guides and group tours.</span></p>
         <div class="tdmc-actions">
-          <a class="tdmc-cta" href="dmc-enquiry.html">Send Enquiry</a>
+          <a class="tdmc-cta" href="dmc-enquiry.html">Send Enquiry<svg class="tdmc-mobile-only tdmc-forward" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a class="tdmc-register" href="agent-registration.html">Register as Agent</a>
         </div>
       </article>
@@ -888,6 +1000,12 @@
           <a class="tdmc-register" href="agent-registration.html">Register as Agent</a>
         </div>
       </article>
+      <div class="tdmc-controls" role="group" aria-label="Banner navigation" hidden>
+        <button type="button" data-back aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="tdmc-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <button type="button" data-next aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        <span class="sr-only" role="status" aria-atomic="true"></span>
+      </div>
     </div>
   </div>
 <script>
@@ -920,6 +1038,46 @@
     stills[n] = p;
     img.src = path+'s'+(n+1)+'.jpg';
   }
+  const portrait=matchMedia('(max-width:768px) and (orientation:portrait)');
+  const actions=stage.querySelector('.tdmc-actions');
+  const endActions=frames.at(-1).querySelector('.tdmc-actions');
+  const controls=stage.querySelector('.tdmc-controls');
+  const dots=[...controls.querySelectorAll('i')];
+  const status=controls.querySelector('[role="status"]');
+  let slide=0, startTouch=null;
+  function showSlide(index,animate) {
+    slide=(index+frames.length)%frames.length;
+    still(slide);
+    stills.forEach((el,n)=>el.classList.toggle('tdmc-visible',n===slide));
+    frames.forEach((frame,n)=>{
+      const on=n===slide;
+      frame.style.visibility=on?'visible':'hidden';
+      frame.style.opacity=on?'1':'0';
+      frame.style.transform='';
+      frame.inert=!on;
+      frame.classList.toggle('tdmc-show',on && animate);
+      dots[n].classList.toggle('is-current',on);
+    });
+    status.textContent='Slide '+(slide+1)+' of '+frames.length+'. '+frames[slide].querySelector('h2,.tdmc-line').innerText;
+  }
+  const advance=delta=>{if(portrait.matches) showSlide(slide+delta,true)};
+  controls.querySelector('[data-back]').addEventListener('click',()=>advance(-1));
+  controls.querySelector('[data-next]').addEventListener('click',()=>advance(1));
+  controls.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft')advance(-1);
+    if(e.key==='ArrowRight')advance(1);
+  });
+  stage.addEventListener('touchstart',e=>{
+    startTouch=portrait.matches && e.touches.length===1 ? e.touches[0] : null;
+  },{passive:true});
+  stage.addEventListener('touchcancel',()=>{startTouch=null},{passive:true});
+  stage.addEventListener('touchend',e=>{
+    if(!startTouch) return;
+    const end=e.changedTouches[0];
+    const dx=end.clientX-startTouch.clientX,dy=end.clientY-startTouch.clientY;
+    startTouch=null;
+    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5)advance(dx<0?1:-1);
+  },{passive:true});
   function seek() {
     if (!ready || movie.seeking) return;
     const t = Math.min(target, movie.duration-.05);
@@ -941,6 +1099,7 @@
   });
   function update() {
     raf=0;
+    if(portrait.matches) return;
     const pos=span ? Math.max(0,Math.min(1,(nav-root.getBoundingClientRect().top)/span))*7 : 0;
     if (last===pos) return;
     last=pos;
@@ -979,9 +1138,19 @@
   function layout() {
     nav=Math.round(document.getElementById('header').getBoundingClientRect().height);
     root.style.setProperty('--nav-height',nav+'px');
+    if(portrait.matches) {
+      if(actions.parentNode!==stage) stage.insertBefore(actions,controls);
+      endActions.hidden=true;
+      controls.hidden=false;
+    } else {
+      if(actions.parentNode!==frames[0]) frames[0].append(actions);
+      endActions.hidden=false;
+      controls.hidden=true;
+      frames.forEach(f=>f.classList.remove('tdmc-show'));
+    }
     const h=stage.offsetHeight;
     const fits=h+nav<=innerHeight+2 && frames.every(f=>f.offsetHeight<=h);
-    span=reduce.matches || !fits ? 0 : Math.round(h*(small.matches?4.6:6));
+    span=portrait.matches || reduce.matches || !fits ? 0 : Math.round(h*(small.matches?4.6:6));
     root.classList.toggle('tdmc-scenes',!!span);
     root.style.height=span ? (h+span)+'px' : '';
     if (!canLoad() && movie.hasAttribute('src')) {
@@ -990,6 +1159,7 @@
       movie.removeAttribute('src');
       movie.load();
     }
+    if (portrait.matches) { showSlide(slide,false);return; }
     if (!span) stills.forEach(el=>el.classList.remove('tdmc-visible'));
     last=-1;
     update();
