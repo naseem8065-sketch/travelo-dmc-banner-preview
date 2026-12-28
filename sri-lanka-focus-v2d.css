@@ -1,0 +1,52 @@
+/* Travelo DMC — Sri Lanka focus and approved-agent access policy */
+.focus-access-note{background:#fff7ed;border:1px solid #fed7aa;border-left:4px solid #c2410c;border-radius:12px;padding:15px 17px;margin:20px auto;color:#5f341f;font:600 .92rem/1.5 Karla,Arial,sans-serif;max-width:1120px}
+.focus-access-note strong{color:#0a2e50}.focus-access-note a{color:#0f5440;font-weight:800}
+.focus-other-link{font-size:.86em;opacity:.82}.wa-float{display:none!important}
+.focus-gate{background:#f8fcfc;border:1px solid #dce9e8;border-radius:18px;padding:28px;text-align:center;margin:24px 0;box-shadow:0 12px 32px rgba(10,46,80,.08)}
+.focus-gate h2,.focus-gate h3{color:#0a2e50;margin:0 0 8px}.focus-gate p{max-width:660px;margin:0 auto 18px;color:#526b78}
+.focus-gate-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.focus-gate-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:800}
+.focus-gate-actions a:first-child{background:#c2410c;color:#fff}.focus-gate-actions a:last-child{border:1px solid #156c53;color:#0f5440;background:#fff}
+.focus-home{font-family:Karla,Arial,sans-serif}.focus-section{padding:76px 0}.focus-section.alt{background:#f5f9f9}.focus-wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+.focus-kicker{margin:0 0 9px;color:#156c53;text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;font-weight:800}.focus-title{margin:0;color:#0a2e50;font-size:clamp(1.8rem,3.2vw,2.65rem);line-height:1.12}.focus-lead{max-width:760px;color:#59707d;font-size:1.04rem;line-height:1.65;margin:14px 0 0}
+.focus-grid{display:grid;gap:18px;margin-top:34px}.focus-grid.four{grid-template-columns:repeat(4,1fr)}.focus-grid.three{grid-template-columns:repeat(3,1fr)}.focus-grid.two{grid-template-columns:repeat(2,1fr)}
+.focus-card{background:#fff;border:1px solid #dfe9eb;border-radius:18px;padding:24px;box-shadow:0 10px 28px rgba(10,46,80,.06)}.focus-card h3{margin:0 0 8px;color:#0a2e50;font-size:1.08rem}.focus-card p{margin:0;color:#5e7380;line-height:1.55}.focus-card .focus-tag{display:inline-block;margin-bottom:12px;padding:5px 9px;border-radius:999px;background:#e7f1ed;color:#0f5440;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.focus-cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.focus-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 21px;border-radius:999px;text-decoration:none;font-weight:800}.focus-btn.primary{background:#c2410c;color:#fff}.focus-btn.secondary{border:1px solid #156c53;color:#0f5440;background:#fff}
+.focus-process{counter-reset:step}.focus-process .focus-card{position:relative;padding-top:58px}.focus-process .focus-card:before{counter-increment:step;content:counter(step);position:absolute;top:20px;left:24px;width:28px;height:28px;border-radius:50%;background:#156c53;color:#fff;display:grid;place-items:center;font-weight:800}
+.focus-other{background:#0a2e50;color:#fff}.focus-other .focus-title,.focus-other .focus-kicker{color:#fff}.focus-other .focus-lead{color:#c6d5de}.focus-other .focus-card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);box-shadow:none}.focus-other .focus-card h3{color:#fff}.focus-other .focus-card p{color:#c6d5de}.focus-other .focus-card a{color:#8bd9c1;font-weight:800}
+.focus-lock{display:flex;gap:18px;align-items:flex-start;padding:24px;border-radius:18px;background:#fff7ed;border:1px solid #fed7aa;margin-top:28px}.focus-lock b{display:block;color:#0a2e50;margin-bottom:4px}.focus-lock p{margin:0;color:#66432d}.focus-lock-icon{width:42px;height:42px;border-radius:50%;background:#c2410c;color:#fff;display:grid;place-items:center;flex:0 0 auto;font-weight:900}
+.focus-footer{background:#06223b;color:#b9cad5;padding:52px 0 26px}.focus-footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}.focus-footer h3{color:#fff;margin:0 0 12px}.focus-footer a{display:block;color:#d7e3e9;text-decoration:none;margin:7px 0}.focus-footer p{max-width:360px;line-height:1.6}.focus-footer-bottom{border-top:1px solid rgba(255,255,255,.12);margin-top:30px;padding-top:18px;font-size:.86rem}
+
+/* Unified public header. Every legacy and simple subpage is normalised by the
+   shared script to the same dark header used on the homepage. */
+.site-header.focus-unified-header{position:sticky!important;top:0;z-index:80;height:auto!important;background:#06223b!important;border-bottom:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.site-header.focus-unified-header.scrolled{background:#06223b!important;border-bottom-color:rgba(255,255,255,.18)!important}
+.site-header.focus-unified-header .wrap.nav{position:relative;width:min(1480px,calc(100% - 48px))!important;max-width:1480px!important;height:76px!important;margin:0 auto!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:22px}
+.site-header.focus-unified-header .brand{display:flex!important;align-items:center!important;flex:0 0 auto;text-decoration:none!important;color:#fff!important}
+.site-header.focus-unified-header .brand .site-logo{display:block;height:46px!important;width:auto!important;max-width:none!important;object-fit:contain}
+.site-header.focus-unified-header .brand .site-logo--color{display:none!important}
+.site-header.focus-unified-header .brand .site-logo--white{display:block!important}
+.site-header.focus-unified-header .nav-links{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;gap:clamp(13px,1.3vw,24px)}
+.site-header.focus-unified-header .nav-links a{color:#fff!important;opacity:1!important;font:700 .93rem/1.2 Karla,Arial,sans-serif;text-decoration:none;white-space:nowrap}
+.site-header.focus-unified-header .nav-links a:hover,.site-header.focus-unified-header .nav-links a.active{color:#fff!important;text-decoration:underline;text-decoration-color:#fc684a;text-decoration-thickness:3px;text-underline-offset:6px}
+.site-header.focus-unified-header .nav-cta{display:flex!important;align-items:center;gap:10px;flex:0 0 auto}
+.site-header.focus-unified-header .nav-cta>a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:999px;text-decoration:none;font:800 .93rem/1.2 Karla,Arial,sans-serif;white-space:nowrap}
+.site-header.focus-unified-header .focus-nav-login{color:#fff!important;border:1px solid rgba(255,255,255,.72)!important;background:rgba(255,255,255,.07)!important}
+.site-header.focus-unified-header .focus-nav-register{color:#b7f0e3!important;border:1px solid #7ed3b8!important;background:rgba(25,106,83,.22)!important}
+.site-header.focus-unified-header .mobile-login-link,.site-header.focus-unified-header .mobile-register-link{display:none!important}
+.site-header.focus-unified-header .nav-toggle{display:none;flex:0 0 42px;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.42);border-radius:9px;background:transparent;cursor:pointer;align-items:center;justify-content:center}
+.site-header.focus-unified-header .nav-toggle span{display:block;width:18px;height:2px;background:#fff!important;position:relative}
+.site-header.focus-unified-header .nav-toggle span:before,.site-header.focus-unified-header .nav-toggle span:after{content:"";position:absolute;left:0;width:18px;height:2px;background:#fff!important}
+.site-header.focus-unified-header .nav-toggle span:before{top:-6px}.site-header.focus-unified-header .nav-toggle span:after{top:6px}
+@media(max-width:1160px){
+  .site-header.focus-unified-header .wrap.nav{width:min(1480px,calc(100% - 32px))!important;height:72px!important}
+  .site-header.focus-unified-header .brand .site-logo{height:42px!important}
+  .site-header.focus-unified-header .nav-links{display:none}
+  .site-header.focus-unified-header .nav-links.open{display:flex!important;flex-direction:column;align-items:flex-start;position:absolute;top:72px;left:-16px;right:-16px;background:#fff;border-bottom:1px solid #e5e7eb;padding:18px 24px;gap:14px;z-index:90;box-shadow:0 14px 28px rgba(10,46,80,.16)}
+  .site-header.focus-unified-header .nav-links.open a{display:block!important;color:#0a2e50!important;width:100%;padding:5px 0;text-decoration:none}
+  .site-header.focus-unified-header .nav-links.open .mobile-login-link,.site-header.focus-unified-header .nav-links.open .mobile-register-link{display:block!important;font-weight:800}
+  .site-header.focus-unified-header .nav-links.open .mobile-register-link{color:#0f5440!important}
+  .site-header.focus-unified-header .nav-cta>a{display:none!important}
+  .site-header.focus-unified-header .nav-toggle{display:flex!important}
+}
+@media(max-width:980px){.focus-grid.four,.focus-grid.three{grid-template-columns:repeat(2,1fr)}.focus-footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.focus-section{padding:54px 0}.focus-wrap{width:min(100% - 26px,1160px)}.focus-grid.four,.focus-grid.three,.focus-grid.two,.focus-footer-grid{grid-template-columns:1fr}.focus-lock{flex-direction:column}.focus-btn{width:100%}}
