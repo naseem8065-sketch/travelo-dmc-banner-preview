@@ -25,7 +25,7 @@ Use this list when the banner moves from this preview into the live Travelo Trav
 - [ ] Keyboard: Tab reaches the navigation, the booking button, previous and next, and the scene links, with a visible focus ring.
 - [ ] Arrow keys move the banner only while it fills the screen and never while typing in a form field. Re-check with the live search and enquiry forms.
 - [ ] `prefers-reduced-motion`: the banner shows still photos, no clips download, no zoom.
-- [ ] Text contrast over the brightest frames (Bali sky, Dubai sunset, slide splash) stays readable.
+- [ ] Text contrast over the brightest frames (Agra mist, Dubai sunset, safari sand) stays readable.
 
 ## 4. Tracking
 
@@ -35,16 +35,16 @@ Use this list when the banner moves from this preview into the live Travelo Trav
 
 ## 5. Performance
 
-- [ ] Preload only the first image (`agra.webp`) and the Karla font. Lab result in this review: LCP about 0.1 s on localhost, CLS 0.0001, about 1.65 MB first load with no video.
+- [ ] Preload only the first image (`agra.webp`) and the Karla font. Lab result in this review (Chrome, localhost, no throttling): LCP 0.31–0.32 s, CLS 0, about 2.5 MB first load including the Agra film. The five films total about 13 MB; each later film downloads only when the visitor nears it.
 - [ ] Serve `assets/` with long cache headers and HTTP compression for CSS and JS.
 - [ ] The hosting must support HTTP range or full downloads of the MP4s; the banner fetches each clip whole when the visitor nears that scene.
 - [ ] Measure LCP, CLS and INP on the live homepage after integration (PageSpeed Insights lab plus Search Console field data after 28 days). Targets: LCP under 2.5 s, CLS under 0.1, INP under 200 ms.
 
 ## 6. Media clearance before launch
 
-- [ ] Replace `sunway.jpg` and `splash.jpg`, or get written permission from Sunway to use them.
-- [ ] Keep the slide clip labelled as illustrative unless its location is confirmed.
-- [ ] Add the photographer names for the Dubai skyline and Bali gate photos to the credits comment.
+- [ ] All five films are Pexels footage (credits in README.md and the HTML comment). No Sunway or other third-party photos are used any more.
+- [ ] Keep the safari clip labelled as illustrative footage: it was not filmed in Dubai. Replace it if licensed Dubai dune footage is found.
+- [ ] After any clip change, run `tools/build_films.py` so the frame data in banner.js matches the new MP4s.
 
 ## 7. Regression checks
 
