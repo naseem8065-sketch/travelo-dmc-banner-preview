@@ -1,12 +1,18 @@
+// Travelo Travel homepage banner. Self-contained: everything lives in this closure and inside .tt-banner.
+(()=>{
+const root=document.querySelector('.tt-banner')
+if(!root)return
 const data=[
  ['Agra','Taj Mahal, India','Explore the Golden Triangle','package/package-golden-triangle-standard-5n6d-tour-package-from-sri-lanka/'],
  ['Bali','Ulun Danu Beratan, Indonesia','Explore Bali holidays','bali-tour-packages/'],
- ['Dubai','Dubai, UAE','Explore Dubai holidays','dubai-tour-packages/'],['Malaysia','Sunway Lagoon, Malaysia','Explore the 6-day trip','package/premium-kuala-lumpur-tour-package-sri-lanka/']
+ ['Dubai','Dubai, UAE','Explore Dubai holidays','dubai-tour-packages/'],['Malaysia','Sunway Lagoon, Malaysia','Explore the 6-day family trip','package/premium-kuala-lumpur-tour-package-sri-lanka/']
 ]
-const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
-const track=$('.track'),stage=$('main'),scenes=all('.scene'),lenses=all('.lens'),tabs=all('.strip button'),bars=all('.strip i')
+const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)]
+const track=root,stage=$('main'),scenes=all('.scene'),lenses=all('.lens'),tabs=all('.strip button'),bars=all('.strip i')
 const cta=$('.cta'),copy=$('.copy'),pin=$('.pin'),hint=$('.hint'),prev=$('.prev'),next=$('.next')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const net=navigator.connection||{}
+const lite=!!net.saveData||/(^|-)2g$/.test(net.effectiveType||'')
 const rocks=$('.rocks'),left=$('.bank.left'),right=$('.bank.right'),mist=$('.mist'),fog=$('.fog')
 const cap=x=>Math.max(0,Math.min(1,x))
 function smooth(a,b,x){const u=cap((x-a)/(b-a));return u*u*(3-2*u)}
@@ -50,7 +56,7 @@ function sceneFilm(canvas,info){
  // Load the original silent MP4 separately so the first scene can appear immediately.
  let loading=false
  function warm(){
-   if(loading||bytes||failed||reduce.matches)return
+   if(loading||bytes||failed||reduce.matches||lite)return
    loading=true
    fetch(info.url).then(response=>{
      if(!response.ok)throw new Error('Video unavailable')
@@ -174,7 +180,7 @@ function camera(i,p,flat){
  let x=50,y=50,z=1,ox=50,oy=50
  switch(i+4){
  case 4:x=46;y=8;ox=47;oy=20;z=1+.18*t;break
- case 5:x=88;y=w/h>2?59:65;break
+ case 5:x=88;y=w/h>2?59:65;z=flat?1:rideZoom(p);ox=narrow?50:84;oy=narrow?42:50;break
  case 6:x=50;break
  case 7:x=47;y=80;ox=46;oy=38;z=1+.11*t;break
  case 8:x=49;y=45;ox=49;oy=32;z=1.13-.13*t;break
@@ -184,7 +190,10 @@ function camera(i,p,flat){
  el.style.transform='scale('+z+')'
 }
 
-const camelLayer=$('.camelLayer'),slideLayer=$('.slideLayer')
+const camelLayer=$('.camelLayer'),slideLayer=$('.slideLayer'),camelCanvas=$('#camelFilm'),slideCanvas=$('#slideFilm')
+// Gentle push-ins. Narrow screens already crop tight, so they move less.
+const rideZoom=p=>1+(w/h<.91?.06:.14)*smooth(2.5,3.75,p)
+const slideZoom=t=>1+(w/h<.91?.07:.12)*(1-smooth(.28,.92,t))
 function destinations(p,flat){
  const inDubai=p>2.04&&p<3.85,swimming=p>3.65
  const rideT=cap((p-2.64)/1.075),slideT=cap((p-4.46)/.88)
@@ -208,20 +217,32 @@ function destinations(p,flat){
  slideLayer.style.visibility=splash&&slideFade>0?'visible':'hidden'
  if(riding){
    camelLayer.style.opacity=rideFade
-   const follow=cap(1-.22*rideT)
-   $('#camelFilm').style.objectPosition=(100*follow)+(w/h>2?'% 59%':'% 65%')
+   const narrow=w/h<.91
+   // Portrait: hold the lead camel and rider in frame instead of drifting past them.
+   const follow=narrow?1-.14*rideT:cap(1-.22*rideT)
+   camelCanvas.style.objectPosition=(100*follow)+(w/h>2?'% 59%':'% 65%')
+   camelCanvas.style.transformOrigin=narrow?'50% 42%':'84% 50%'
+   camelCanvas.style.transform='scale('+rideZoom(p)+')'
  }
- if(splash)slideLayer.style.opacity=slideFade
+ if(splash){
+   // Malaysia: start close on the tube as the rider comes down, open out for the splash.
+   slideLayer.style.opacity=slideFade
+   slideCanvas.style.transformOrigin=w/h<.91?'46% 40%':'46% 22%'
+   slideCanvas.style.transform='scale('+slideZoom(slideT)+')'
+ }
  if(index===2||index===3){
    const where=index===2?(p<2.72?'Burj Khalifa, UAE':'Camel ride · Dubai Desert, UAE'):
-    p>=4.53&&splash?'Water slide · Stock footage':'Sunway Lagoon, Malaysia'
+    p>=4.53&&splash?'Water slide · Illustrative footage':'Sunway Lagoon, Malaysia'
    if($('.pin span').textContent!==where)$('.pin span').textContent=where
  }
 }
 document.addEventListener('visibilitychange',()=>update(true))
 let span=0,w=0,h=0,raf=0,last=0,position=0,index=-1,atEnd=false
 const endAt=5.34,anchors=[0,1.41,3.12,endAt],cuts=[.87,2.13,3.75]
-function measure(){
+let lastWidth=0
+function measure(e){
+ const widthChanged=stage.clientWidth!==lastWidth
+ lastWidth=stage.clientWidth
  w=stage.clientWidth; h=stage.clientHeight
  span=Math.max(1,track.offsetHeight-h)
  const ratios=[2000/1333,1.6,2000/1333,800/600]
@@ -235,7 +256,7 @@ function measure(){
  })
  density=Math.min(devicePixelRatio||1,2,2200/w,2200/h)
  flightSetup()
- update(true)
+ update(widthChanged||!e||e.type!=='resize')
 }
 function caption(id){
  index=id
@@ -261,6 +282,7 @@ function render(p){
  move(rocks,flat?0:-.046*w*a,flat?0:.125*h*a,flat?1:1+.39*a)
  // Pull back from the temple roof, then advance along Dubai's skyline.
  move(lenses[1],0,0,flat?1:1+.16*b)
+ if(!flat){if(p>1.05)camel.warm();if(p>3.05)slide.warm()}
  destinations(p,flat)
  fly(p,flat)
 
@@ -329,7 +351,10 @@ stage.addEventListener('touchend',e=>{
 },{passive:true})
 stage.addEventListener('touchcancel',()=>touch=null)
 window.addEventListener('keydown',e=>{
- if(e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return
+ const r=track.getBoundingClientRect()
+ if(r.top>1||r.bottom<innerHeight-1)return
+ if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return
  if(e.key==='ArrowRight')next.click()
  if(e.key==='ArrowLeft')prev.click()
 })
@@ -338,10 +363,6 @@ window.addEventListener('resize',measure)
 window.addEventListener('pageshow',measure)
 reduce.addEventListener('change',measure)
 measure()
-if(!reduce.matches){
- if(location.hash==='#splash'||location.hash==='#sunway'){slide.warm();camel.warm()}
- else {camel.warm();slide.warm()}
-}
 
 function jump(){
  const cue={'#dubai':2.50,'#ride':2.89,'#camel':3.12,'#splash':4.72,'#sunway':4.24,'#bali':.38}[location.hash]
@@ -352,3 +373,6 @@ function jump(){
 }
 window.addEventListener('load',jump,{once:true})
 window.addEventListener('hashchange',jump)
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__banner={render,go,camel,slide,endAt,
+ get span(){return span},get position(){return position},set position(v){position=v},settle(v){rest=v}}
+})()
